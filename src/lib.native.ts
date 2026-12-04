@@ -1,5 +1,10 @@
 export { base64_variants, to_string } from './libsodium-js-utils';
-import type { KeyPair, StringKeyPair } from './libsodium-types';
+import type {
+  KemEncapsulation,
+  KeyPair,
+  StringKemEncapsulation,
+  StringKeyPair,
+} from './libsodium-types';
 import type {
   StringOutputFormat,
   Uint8ArrayOutputFormat,
@@ -63,6 +68,11 @@ declare global {
   var jsi_crypto_kdf_hkdf_sha256_BYTES_MIN: number;
   var jsi_crypto_kdf_hkdf_sha256_KEYBYTES: number;
   var jsi_crypto_pwhash_ALG_ARGON2ID13: number;
+  var jsi_crypto_kem_xwing_PUBLICKEYBYTES: number;
+  var jsi_crypto_kem_xwing_SECRETKEYBYTES: number;
+  var jsi_crypto_kem_xwing_CIPHERTEXTBYTES: number;
+  var jsi_crypto_kem_xwing_SHAREDSECRETBYTES: number;
+  var jsi_crypto_kem_xwing_SEEDBYTES: number;
 
   function jsi_crypto_auth(
     message: string | ArrayBuffer,
@@ -142,6 +152,22 @@ declare global {
   function jsi_crypto_box_seal_open(
     ciphertext: string | ArrayBuffer,
     publicKey: ArrayBuffer,
+    secretKey: ArrayBuffer
+  ): ArrayBuffer;
+  function jsi_crypto_kem_xwing_keypair(): {
+    publicKey: ArrayBuffer;
+    secretKey: ArrayBuffer;
+  };
+  function jsi_crypto_kem_xwing_seed_keypair(seed: ArrayBuffer): {
+    publicKey: ArrayBuffer;
+    secretKey: ArrayBuffer;
+  };
+  function jsi_crypto_kem_xwing_enc(publicKey: ArrayBuffer): {
+    ciphertext: ArrayBuffer;
+    sharedSecret: ArrayBuffer;
+  };
+  function jsi_crypto_kem_xwing_dec(
+    ciphertext: ArrayBuffer,
     secretKey: ArrayBuffer
   ): ArrayBuffer;
   function jsi_crypto_generichash(
@@ -238,6 +264,15 @@ export const _unstable_crypto_kdf_hkdf_sha256_KEYBYTES =
   global.jsi_crypto_kdf_hkdf_sha256_KEYBYTES;
 export const crypto_pwhash_ALG_ARGON2ID13 =
   global.jsi_crypto_pwhash_ALG_ARGON2ID13;
+export const crypto_kem_xwing_PUBLICKEYBYTES =
+  global.jsi_crypto_kem_xwing_PUBLICKEYBYTES;
+export const crypto_kem_xwing_SECRETKEYBYTES =
+  global.jsi_crypto_kem_xwing_SECRETKEYBYTES;
+export const crypto_kem_xwing_CIPHERTEXTBYTES =
+  global.jsi_crypto_kem_xwing_CIPHERTEXTBYTES;
+export const crypto_kem_xwing_SHAREDSECRETBYTES =
+  global.jsi_crypto_kem_xwing_SHAREDSECRETBYTES;
+export const crypto_kem_xwing_SEEDBYTES = global.jsi_crypto_kem_xwing_SEEDBYTES;
 
 export const from_base64 = (
   input: string,
@@ -648,6 +683,82 @@ export function crypto_box_seal_open(
   return convertToOutputFormat(result, outputFormat);
 }
 
+export function crypto_kem_xwing_keypair(
+  outputFormat?: Uint8ArrayOutputFormat | null
+): KeyPair;
+export function crypto_kem_xwing_keypair(
+  outputFormat: StringOutputFormat
+): StringKeyPair;
+export function crypto_kem_xwing_keypair(outputFormat: OutputFormat): unknown {
+  const result = global.jsi_crypto_kem_xwing_keypair();
+  return {
+    keyType: 'xwing',
+    publicKey: convertToOutputFormat(result.publicKey, outputFormat),
+    privateKey: convertToOutputFormat(result.secretKey, outputFormat),
+  };
+}
+
+export function crypto_kem_xwing_seed_keypair(
+  seed: Uint8Array,
+  outputFormat?: Uint8ArrayOutputFormat | null
+): KeyPair;
+export function crypto_kem_xwing_seed_keypair(
+  seed: Uint8Array,
+  outputFormat: StringOutputFormat
+): StringKeyPair;
+export function crypto_kem_xwing_seed_keypair(
+  seed: Uint8Array,
+  outputFormat: OutputFormat
+): unknown {
+  const result = global.jsi_crypto_kem_xwing_seed_keypair(toArrayBuffer(seed));
+  return {
+    keyType: 'xwing',
+    publicKey: convertToOutputFormat(result.publicKey, outputFormat),
+    privateKey: convertToOutputFormat(result.secretKey, outputFormat),
+  };
+}
+
+export function crypto_kem_xwing_enc(
+  publicKey: Uint8Array,
+  outputFormat?: Uint8ArrayOutputFormat | null
+): KemEncapsulation;
+export function crypto_kem_xwing_enc(
+  publicKey: Uint8Array,
+  outputFormat: StringOutputFormat
+): StringKemEncapsulation;
+export function crypto_kem_xwing_enc(
+  publicKey: Uint8Array,
+  outputFormat: OutputFormat
+): unknown {
+  const result = global.jsi_crypto_kem_xwing_enc(toArrayBuffer(publicKey));
+  return {
+    ciphertext: convertToOutputFormat(result.ciphertext, outputFormat),
+    sharedSecret: convertToOutputFormat(result.sharedSecret, outputFormat),
+  };
+}
+
+export function crypto_kem_xwing_dec(
+  ciphertext: Uint8Array,
+  privateKey: Uint8Array,
+  outputFormat?: Uint8ArrayOutputFormat | null
+): Uint8Array;
+export function crypto_kem_xwing_dec(
+  ciphertext: Uint8Array,
+  privateKey: Uint8Array,
+  outputFormat: StringOutputFormat
+): string;
+export function crypto_kem_xwing_dec(
+  ciphertext: Uint8Array,
+  privateKey: Uint8Array,
+  outputFormat: OutputFormat
+): unknown {
+  const result = global.jsi_crypto_kem_xwing_dec(
+    toArrayBuffer(ciphertext),
+    toArrayBuffer(privateKey)
+  );
+  return convertToOutputFormat(result, outputFormat);
+}
+
 export function crypto_generichash(
   hash_length: number,
   message: string | Uint8Array,
@@ -903,6 +1014,15 @@ export default {
   crypto_kdf_CONTEXTBYTES,
   crypto_kdf_KEYBYTES,
   crypto_kdf_keygen,
+  crypto_kem_xwing_CIPHERTEXTBYTES,
+  crypto_kem_xwing_dec,
+  crypto_kem_xwing_enc,
+  crypto_kem_xwing_keypair,
+  crypto_kem_xwing_PUBLICKEYBYTES,
+  crypto_kem_xwing_SECRETKEYBYTES,
+  crypto_kem_xwing_seed_keypair,
+  crypto_kem_xwing_SEEDBYTES,
+  crypto_kem_xwing_SHAREDSECRETBYTES,
   crypto_pwhash,
   crypto_sign_ed25519_pk_to_curve25519,
   crypto_pwhash_ALG_DEFAULT,

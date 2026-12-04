@@ -1,6 +1,8 @@
 export type {
   CryptoBox,
   CryptoKX,
+  KemEncapsulation,
+  StringKemEncapsulation,
   KeyPair,
   KeyType,
   MessageTag,
@@ -172,6 +174,10 @@ export const ready = new Promise<void>(async (resolve) => {
   crypto_hash = lib.crypto_hash;
   crypto_kdf_derive_from_key = lib.crypto_kdf_derive_from_key;
   crypto_kdf_keygen = lib.crypto_kdf_keygen;
+  crypto_kem_xwing_dec = lib.crypto_kem_xwing_dec;
+  crypto_kem_xwing_enc = lib.crypto_kem_xwing_enc;
+  crypto_kem_xwing_keypair = lib.crypto_kem_xwing_keypair;
+  crypto_kem_xwing_seed_keypair = lib.crypto_kem_xwing_seed_keypair;
   crypto_kx_client_session_keys = lib.crypto_kx_client_session_keys;
   crypto_kx_keypair = lib.crypto_kx_keypair;
   crypto_kx_seed_keypair = lib.crypto_kx_seed_keypair;
@@ -294,6 +300,11 @@ export const ready = new Promise<void>(async (resolve) => {
   crypto_kdf_BYTES_MIN = lib.crypto_kdf_BYTES_MIN;
   crypto_kdf_CONTEXTBYTES = lib.crypto_kdf_CONTEXTBYTES;
   crypto_kdf_KEYBYTES = lib.crypto_kdf_KEYBYTES;
+  crypto_kem_xwing_CIPHERTEXTBYTES = lib.crypto_kem_xwing_CIPHERTEXTBYTES;
+  crypto_kem_xwing_PUBLICKEYBYTES = lib.crypto_kem_xwing_PUBLICKEYBYTES;
+  crypto_kem_xwing_SECRETKEYBYTES = lib.crypto_kem_xwing_SECRETKEYBYTES;
+  crypto_kem_xwing_SEEDBYTES = lib.crypto_kem_xwing_SEEDBYTES;
+  crypto_kem_xwing_SHAREDSECRETBYTES = lib.crypto_kem_xwing_SHAREDSECRETBYTES;
   crypto_kx_PUBLICKEYBYTES = lib.crypto_kx_PUBLICKEYBYTES;
   crypto_kx_SECRETKEYBYTES = lib.crypto_kx_SECRETKEYBYTES;
   crypto_kx_SEEDBYTES = lib.crypto_kx_SEEDBYTES;
@@ -425,6 +436,10 @@ export let crypto_generichash_update = sodium.crypto_generichash_update;
 export let crypto_hash = sodium.crypto_hash;
 export let crypto_kdf_derive_from_key = sodium.crypto_kdf_derive_from_key;
 export let crypto_kdf_keygen = sodium.crypto_kdf_keygen;
+export let crypto_kem_xwing_dec = sodium.crypto_kem_xwing_dec;
+export let crypto_kem_xwing_enc = sodium.crypto_kem_xwing_enc;
+export let crypto_kem_xwing_keypair = sodium.crypto_kem_xwing_keypair;
+export let crypto_kem_xwing_seed_keypair = sodium.crypto_kem_xwing_seed_keypair;
 export let crypto_kx_client_session_keys = sodium.crypto_kx_client_session_keys;
 export let crypto_kx_keypair = sodium.crypto_kx_keypair;
 export let crypto_kx_seed_keypair = sodium.crypto_kx_seed_keypair;
@@ -552,6 +567,15 @@ export let crypto_kdf_BYTES_MAX = sodium.crypto_kdf_BYTES_MAX;
 export let crypto_kdf_BYTES_MIN = sodium.crypto_kdf_BYTES_MIN;
 export let crypto_kdf_CONTEXTBYTES = sodium.crypto_kdf_CONTEXTBYTES;
 export let crypto_kdf_KEYBYTES = sodium.crypto_kdf_KEYBYTES;
+export let crypto_kem_xwing_CIPHERTEXTBYTES =
+  sodium.crypto_kem_xwing_CIPHERTEXTBYTES;
+export let crypto_kem_xwing_PUBLICKEYBYTES =
+  sodium.crypto_kem_xwing_PUBLICKEYBYTES;
+export let crypto_kem_xwing_SECRETKEYBYTES =
+  sodium.crypto_kem_xwing_SECRETKEYBYTES;
+export let crypto_kem_xwing_SEEDBYTES = sodium.crypto_kem_xwing_SEEDBYTES;
+export let crypto_kem_xwing_SHAREDSECRETBYTES =
+  sodium.crypto_kem_xwing_SHAREDSECRETBYTES;
 export let crypto_kx_PUBLICKEYBYTES = sodium.crypto_kx_PUBLICKEYBYTES;
 export let crypto_kx_SECRETKEYBYTES = sodium.crypto_kx_SECRETKEYBYTES;
 export let crypto_kx_SEEDBYTES = sodium.crypto_kx_SEEDBYTES;

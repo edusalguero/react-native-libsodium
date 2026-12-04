@@ -214,6 +214,11 @@ namespace ReactNativeLibsodium
         jsiRuntime.global().setProperty(jsiRuntime, "jsi_crypto_kdf_hkdf_sha256_BYTES_MIN", static_cast<int>(crypto_kdf_hkdf_sha256_BYTES_MIN));
         jsiRuntime.global().setProperty(jsiRuntime, "jsi_crypto_kdf_hkdf_sha256_KEYBYTES", static_cast<int>(crypto_kdf_hkdf_sha256_KEYBYTES));
         jsiRuntime.global().setProperty(jsiRuntime, "jsi_crypto_pwhash_ALG_ARGON2ID13", static_cast<int>(crypto_pwhash_ALG_ARGON2ID13));
+        jsiRuntime.global().setProperty(jsiRuntime, "jsi_crypto_kem_xwing_PUBLICKEYBYTES", static_cast<int>(crypto_kem_xwing_PUBLICKEYBYTES));
+        jsiRuntime.global().setProperty(jsiRuntime, "jsi_crypto_kem_xwing_SECRETKEYBYTES", static_cast<int>(crypto_kem_xwing_SECRETKEYBYTES));
+        jsiRuntime.global().setProperty(jsiRuntime, "jsi_crypto_kem_xwing_CIPHERTEXTBYTES", static_cast<int>(crypto_kem_xwing_CIPHERTEXTBYTES));
+        jsiRuntime.global().setProperty(jsiRuntime, "jsi_crypto_kem_xwing_SHAREDSECRETBYTES", static_cast<int>(crypto_kem_xwing_SHAREDSECRETBYTES));
+        jsiRuntime.global().setProperty(jsiRuntime, "jsi_crypto_kem_xwing_SEEDBYTES", static_cast<int>(crypto_kem_xwing_SEEDBYTES));
 
         auto jsi_from_base64_to_arraybuffer = jsi::Function::createFromHostFunction(
             jsiRuntime,
@@ -1121,6 +1126,142 @@ namespace ReactNativeLibsodium
             });
 
         jsiRuntime.global().setProperty(jsiRuntime, "jsi_crypto_box_seal_open", std::move(jsi_crypto_box_seal_open));
+
+        auto jsi_crypto_kem_xwing_keypair = jsi::Function::createFromHostFunction(
+            jsiRuntime,
+            jsi::PropNameID::forUtf8(jsiRuntime, "jsi_crypto_kem_xwing_keypair"),
+            0,
+            [](jsi::Runtime &runtime, const jsi::Value &thisValue, const jsi::Value *arguments, size_t count) -> jsi::Value
+            {
+                const std::string functionName = "crypto_kem_xwing_keypair";
+
+                std::vector<uint8_t> publickey(crypto_kem_xwing_PUBLICKEYBYTES);
+                std::vector<uint8_t> secretkey(crypto_kem_xwing_SECRETKEYBYTES);
+                int result = crypto_kem_xwing_keypair(publickey.data(), secretkey.data());
+                throwOnBadResult(functionName, runtime, result);
+
+                jsi::Object returnPublicKeyBufferAsObject = arrayBufferAsObject(runtime, publickey);
+                jsi::Object returnSecretKeyBufferAsObject = arrayBufferAsObject(runtime, secretkey);
+                sodium_memzero(secretkey.data(), secretkey.size());
+
+                auto object = jsi::Object(runtime);
+                object.setProperty(runtime, "publicKey", returnPublicKeyBufferAsObject);
+                object.setProperty(runtime, "secretKey", returnSecretKeyBufferAsObject);
+                return object;
+            });
+
+        jsiRuntime.global().setProperty(jsiRuntime, "jsi_crypto_kem_xwing_keypair", std::move(jsi_crypto_kem_xwing_keypair));
+
+        auto jsi_crypto_kem_xwing_seed_keypair = jsi::Function::createFromHostFunction(
+            jsiRuntime,
+            jsi::PropNameID::forUtf8(jsiRuntime, "jsi_crypto_kem_xwing_seed_keypair"),
+            1,
+            [](jsi::Runtime &runtime, const jsi::Value &thisValue, const jsi::Value *arguments, size_t count) -> jsi::Value
+            {
+                const std::string functionName = "crypto_kem_xwing_seed_keypair";
+
+                std::string seedArgumentName = "seed";
+                unsigned int seedArgumentPosition = 0;
+                validateIsArrayBuffer(functionName, runtime, arguments[seedArgumentPosition], seedArgumentName, true);
+
+                auto seed = arguments[seedArgumentPosition].asObject(runtime).getArrayBuffer(runtime);
+
+                if (seed.length(runtime) != crypto_kem_xwing_SEEDBYTES)
+                {
+                    throw jsi::JSError(runtime, "invalid seed length");
+                }
+
+                std::vector<uint8_t> publickey(crypto_kem_xwing_PUBLICKEYBYTES);
+                std::vector<uint8_t> secretkey(crypto_kem_xwing_SECRETKEYBYTES);
+                int result = crypto_kem_xwing_seed_keypair(publickey.data(), secretkey.data(), seed.data(runtime));
+                throwOnBadResult(functionName, runtime, result);
+
+                jsi::Object returnPublicKeyBufferAsObject = arrayBufferAsObject(runtime, publickey);
+                jsi::Object returnSecretKeyBufferAsObject = arrayBufferAsObject(runtime, secretkey);
+                sodium_memzero(secretkey.data(), secretkey.size());
+
+                auto object = jsi::Object(runtime);
+                object.setProperty(runtime, "publicKey", returnPublicKeyBufferAsObject);
+                object.setProperty(runtime, "secretKey", returnSecretKeyBufferAsObject);
+                return object;
+            });
+
+        jsiRuntime.global().setProperty(jsiRuntime, "jsi_crypto_kem_xwing_seed_keypair", std::move(jsi_crypto_kem_xwing_seed_keypair));
+
+        auto jsi_crypto_kem_xwing_enc = jsi::Function::createFromHostFunction(
+            jsiRuntime,
+            jsi::PropNameID::forUtf8(jsiRuntime, "jsi_crypto_kem_xwing_enc"),
+            1,
+            [](jsi::Runtime &runtime, const jsi::Value &thisValue, const jsi::Value *arguments, size_t count) -> jsi::Value
+            {
+                const std::string functionName = "crypto_kem_xwing_enc";
+
+                std::string publicKeyArgumentName = "publicKey";
+                unsigned int publicKeyArgumentPosition = 0;
+                validateIsArrayBuffer(functionName, runtime, arguments[publicKeyArgumentPosition], publicKeyArgumentName, true);
+
+                auto publicKey = arguments[publicKeyArgumentPosition].asObject(runtime).getArrayBuffer(runtime);
+
+                if (publicKey.length(runtime) != crypto_kem_xwing_PUBLICKEYBYTES)
+                {
+                    throw jsi::JSError(runtime, "invalid publicKey length");
+                }
+
+                std::vector<uint8_t> ciphertext(crypto_kem_xwing_CIPHERTEXTBYTES);
+                std::vector<uint8_t> sharedSecret(crypto_kem_xwing_SHAREDSECRETBYTES);
+                int result = crypto_kem_xwing_enc(ciphertext.data(), sharedSecret.data(), publicKey.data(runtime));
+                throwOnBadResult(functionName, runtime, result);
+
+                jsi::Object returnCiphertextBufferAsObject = arrayBufferAsObject(runtime, ciphertext);
+                jsi::Object returnSharedSecretBufferAsObject = arrayBufferAsObject(runtime, sharedSecret);
+                sodium_memzero(sharedSecret.data(), sharedSecret.size());
+
+                auto object = jsi::Object(runtime);
+                object.setProperty(runtime, "ciphertext", returnCiphertextBufferAsObject);
+                object.setProperty(runtime, "sharedSecret", returnSharedSecretBufferAsObject);
+                return object;
+            });
+
+        jsiRuntime.global().setProperty(jsiRuntime, "jsi_crypto_kem_xwing_enc", std::move(jsi_crypto_kem_xwing_enc));
+
+        auto jsi_crypto_kem_xwing_dec = jsi::Function::createFromHostFunction(
+            jsiRuntime,
+            jsi::PropNameID::forUtf8(jsiRuntime, "jsi_crypto_kem_xwing_dec"),
+            2,
+            [](jsi::Runtime &runtime, const jsi::Value &thisValue, const jsi::Value *arguments, size_t count) -> jsi::Value
+            {
+                const std::string functionName = "crypto_kem_xwing_dec";
+
+                std::string ciphertextArgumentName = "ciphertext";
+                unsigned int ciphertextArgumentPosition = 0;
+                validateIsArrayBuffer(functionName, runtime, arguments[ciphertextArgumentPosition], ciphertextArgumentName, true);
+
+                std::string secretKeyArgumentName = "secretKey";
+                unsigned int secretKeyArgumentPosition = 1;
+                validateIsArrayBuffer(functionName, runtime, arguments[secretKeyArgumentPosition], secretKeyArgumentName, true);
+
+                auto ciphertext = arguments[ciphertextArgumentPosition].asObject(runtime).getArrayBuffer(runtime);
+                auto secretKey = arguments[secretKeyArgumentPosition].asObject(runtime).getArrayBuffer(runtime);
+
+                if (ciphertext.length(runtime) != crypto_kem_xwing_CIPHERTEXTBYTES)
+                {
+                    throw jsi::JSError(runtime, "invalid ciphertext length");
+                }
+                if (secretKey.length(runtime) != crypto_kem_xwing_SECRETKEYBYTES)
+                {
+                    throw jsi::JSError(runtime, "invalid secretKey length");
+                }
+
+                std::vector<uint8_t> sharedSecret(crypto_kem_xwing_SHAREDSECRETBYTES);
+                int result = crypto_kem_xwing_dec(sharedSecret.data(), ciphertext.data(runtime), secretKey.data(runtime));
+                throwOnBadResult(functionName, runtime, result);
+
+                jsi::Object returnSharedSecretBufferAsObject = arrayBufferAsObject(runtime, sharedSecret);
+                sodium_memzero(sharedSecret.data(), sharedSecret.size());
+                return returnSharedSecretBufferAsObject;
+            });
+
+        jsiRuntime.global().setProperty(jsiRuntime, "jsi_crypto_kem_xwing_dec", std::move(jsi_crypto_kem_xwing_dec));
 
         auto jsi_crypto_pwhash = jsi::Function::createFromHostFunction(
             jsiRuntime,

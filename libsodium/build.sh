@@ -4,13 +4,17 @@
 script_dir=$( cd -- "$( dirname -- "${BASH_SOURCE[0]}" )" &> /dev/null && pwd )
 cd $script_dir
 
-source_file='libsodium-1.0.21-stable.tar.gz'
+source_file='libsodium-1.0.22-stable.tar.gz'
 source_dir='libsodium-stable'
 build_dir='build'
 
 # download and verify the source
-rm -f $source_file
-curl https://download.libsodium.org/libsodium/releases/$source_file > $source_file
+# The -stable tarball is re-rolled upstream (same sources, new bytes and a new
+# signature), so fetch its signature alongside it; trust comes from the pinned
+# public key in libsodium.org.minisign.pub.
+rm -f $source_file $source_file.minisig
+curl -fsS https://download.libsodium.org/libsodium/releases/$source_file > $source_file || exit 1
+curl -fsS https://download.libsodium.org/libsodium/releases/$source_file.minisig > $source_file.minisig || exit 1
 minisign -Vm $source_file -p libsodium.org.minisign.pub || exit 1
 
 # extract source from previous builds
@@ -49,5 +53,5 @@ done
 tar -cvzf build.tgz $build_dir
 
 # cleanup downloaded source
-rm $source_file
+rm $source_file $source_file.minisig
 rm -rf $source_dir

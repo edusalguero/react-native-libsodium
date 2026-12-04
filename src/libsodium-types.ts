@@ -42,6 +42,16 @@ export type StringCryptoKX = {
   sharedTx: string;
 };
 
+export type KemEncapsulation = {
+  ciphertext: Uint8Array;
+  sharedSecret: Uint8Array;
+};
+
+export type StringKemEncapsulation = {
+  ciphertext: string;
+  sharedSecret: string;
+};
+
 export type MessageTag = {
   message: Uint8Array;
   tag: number;
