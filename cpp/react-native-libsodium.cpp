@@ -491,6 +491,11 @@ namespace ReactNativeLibsodium
                 auto seedDataArrayBuffer =
                     arguments[seedArgumentPosition].asObject(runtime).getArrayBuffer(runtime);
 
+                if (seedDataArrayBuffer.length(runtime) != crypto_box_SEEDBYTES)
+                {
+                    throw jsi::JSError(runtime, "invalid seed length");
+                }
+
                 unsigned long long publickeyLength = crypto_box_PUBLICKEYBYTES;
                 unsigned long long secretkeyLength = crypto_box_SECRETKEYBYTES;
                 std::vector<uint8_t> publickey(publickeyLength);
@@ -635,6 +640,11 @@ namespace ReactNativeLibsodium
 
                 auto seedDataArrayBuffer =
                     arguments[seedArgumentPosition].asObject(runtime).getArrayBuffer(runtime);
+
+                if (seedDataArrayBuffer.length(runtime) != crypto_sign_SEEDBYTES)
+                {
+                    throw jsi::JSError(runtime, "invalid seed length");
+                }
 
                 unsigned long long publickeyLength = crypto_sign_PUBLICKEYBYTES;
                 unsigned long long secretkeyLength = crypto_sign_SECRETKEYBYTES;
@@ -1101,6 +1111,10 @@ namespace ReactNativeLibsodium
                 if (ciphertextArgType == JsiArgType::string)
                 {
                     std::string ciphertextString = arguments[ciphertextArgumentPosition].asString(runtime).utf8(runtime);
+                    if (ciphertextString.length() < crypto_box_SEALBYTES)
+                    {
+                        throw jsi::JSError(runtime, "invalid ciphertext length");
+                    }
                     message.resize(ciphertextString.length() - crypto_box_SEALBYTES);
                     result = crypto_box_seal_open(
                         message.data(),
@@ -1112,6 +1126,10 @@ namespace ReactNativeLibsodium
                 else
                 {
                     auto ciphertextArrayBuffer = arguments[ciphertextArgumentPosition].asObject(runtime).getArrayBuffer(runtime);
+                    if (ciphertextArrayBuffer.length(runtime) < crypto_box_SEALBYTES)
+                    {
+                        throw jsi::JSError(runtime, "invalid ciphertext length");
+                    }
                     message.resize(ciphertextArrayBuffer.length(runtime) - crypto_box_SEALBYTES);
                     result = crypto_box_seal_open(
                         message.data(),
